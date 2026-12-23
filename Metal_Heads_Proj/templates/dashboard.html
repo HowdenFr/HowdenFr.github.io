@@ -1,0 +1,264 @@
+<!--Dashboard page where Quiz Staff members can keep track of rooms and test takers
+Quiz Staff members can also manually change and upload new entries.-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/static/style_sheets/dashboard.css">
+    <title>Staff Dashboard</title>
+  </head>
+  <body>
+    <!-- Staff dashboard: displays submissions, status filters, and action controls for staff workflow. -->
+    <div class="page-wrapper">
+      <h1>Staff Dashboard</h1>
+      <nav>
+        <a href="/staff-rooms">Room Management</a>
+      </nav>
+
+      <div class="row" style="margin: 12px 0;">
+        <label for="filter">Filter status:</label>
+        <select id="filter">
+          <option value="ALL" selected>ALL</option>
+          <option value="PENDING">PENDING</option>
+          <option value="IN_PROGRESS">IN PROGRESS</option>
+          <option value="COMPLETED">COMPLETED</option>
+          <option value="VERIFIED">VERIFIED</option>
+        </select>
+
+        <button id="refresh">Refresh</button>
+        <button id="open-manual">+ Manual Entry</button>
+        <!-- <button id="edit_entry">Edit Entry</button> --><!-- Optional future feature for editing existing submissions -->
+        <span id="msg" class="muted"></span>
+      </div>
+
+      <!-- Manual entry modal: allows staff to add a new submission record for a 
+       student who needs a manual check-in. -->
+      <div id="manual-modal" class="modal-overlay">
+        <div class="modal">
+          <button class="modal-close" onclick="closeManual()">✕</button>
+          <h2>Manual Entry</h2>
+
+          <div class="field">
+            <label>Student Name</label>
+            <input type="text" id="m-name" placeholder="Full name" />
+          </div>
+          <div class="field">
+            <label>Student Email</label>
+            <input type="email" id="m-email" placeholder="student@davidson.edu" />
+          </div>
+          <div class="field">
+            <label>Professor</label>
+            <select id="m-professor" onchange="updateManualCourses()">
+              <option value="">Select Professor</option>
+              <option value="R.Ramanujan">R.Ramanujan</option>
+              <option value="T.Lim">T.Lim</option>
+              <option value="A.Duhon">A.Duhon</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Course</label>
+            <select id="m-course">
+              <option value="">Select Course</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Accommodation</label>
+            <select id="m-accommodation">
+              <option value="None">None</option>
+              <option value="Reduced Distraction">Reduced Distraction</option>
+              <option value="AADR">AADR</option>
+            </select>
+          </div>
+
+          <div id="manual-error" class="modal-error"></div>
+          <button id="submit-manual">Submit Entry</button>
+        </div>
+      </div>
+
+      <!-- Edit submission modal: allows staff to modify course, faculty, and room. -->
+      <div id="edit-modal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+          <button class="modal-close" onclick="closeEdit()">✕</button>
+          <h2>Edit Submission</h2>
+
+          <div class="field">
+            <label>Course Code</label>
+            <input type="text" id="e-course-code" placeholder="e.g., CSC371" />
+          </div>
+          <div class="field">
+            <label>Course Name</label>
+            <input type="text" id="e-course-name" placeholder="e.g., Machine Learning" />
+          </div>
+          <div class="field">
+            <label>Professor</label>
+            <input type="text" id="e-professor" placeholder="e.g., Ramanujan" />
+          </div>
+          <div class="field">
+            <label>Room</label>
+            <input type="text" id="e-room" placeholder="e.g., Tartan 102" />
+          </div>
+
+          <div id="edit-error" class="modal-error"></div>
+          <button id="submit-edit">Save Changes</button>
+        </div>
+      </div>
+
+      <!-- Main submissions table populated by dashboard.js from 
+       backend data and filtered by the selected status. -->
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Student</th>
+            <th>Course / Exam</th>
+            <th>Times</th>
+            <th>Status</th>
+            <th>Faculty</th>
+            <th>Room</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <!--Script upload as well as local data structures to fill in inputs-->
+    <script src="/static/scripts/dashboard.js"></script>
+    <script>
+      const manualCourses = {
+        "R.Ramanujan": [
+          "CSC371 - Machine Learning",
+          "CSC324 - Theory of Computation",
+          "CSC250 - Computer Organization"
+        ],
+        "T.Lim": [
+          "CSC221 - Data Structures",
+          "CSC312 - Software Design",
+          "CSC355 - Compiler Design",
+          "CSC356 - Computer Security"
+        ],
+        "A.Duhon": [
+          "MATH150 - Calculus I",
+          "MATH250 - Linear Algebra",
+          "MATH310 - Probability"
+        ]
+      };
+      /**
+        Updates the course dropdown in the manual entry modal based on the selected professor.
+        This ensures that staff can only select valid courses for each professor 
+        when creating a manual submission.
+        @param None (relies on global manualCourses object and DOM elements)
+        @returns None (directly modifies the course dropdown options in the modal)
+        */
+      function updateManualCourses() {
+        const prof = document.getElementById("m-professor").value;
+        const dropdown = document.getElementById("m-course");
+        dropdown.innerHTML = '<option value="">Select Course</option>';
+        (manualCourses[prof] || []).forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          dropdown.appendChild(opt);
+        });
+      }
+
+      /*
+      opens up the manual entry box for quiz center staff
+      
+      @param: None
+      @returns: None (manipulates the DOM to show the modal and handle form submission)
+      */
+      function openManual() {
+        const modal = document.getElementById("manual-modal");
+        modal.style.display = "flex";
+      }
+
+      /*
+      Closes the manual entry box for quiz center staff
+
+      @param: None
+      @returns: None (manipulates the DOM to hide the modal and reset form fields
+      */
+      function closeManual() {
+        const modal = document.getElementById("manual-modal");
+        modal.style.display = "none";
+        // Reset form
+        document.getElementById("m-name").value = "";
+        document.getElementById("m-email").value = "";
+        document.getElementById("m-professor").value = "";
+        document.getElementById("m-course").innerHTML = '<option value="">Select Course</option>';
+        document.getElementById("m-accommodation").value = "None";
+        document.getElementById("manual-error").style.display = "none";
+      }
+
+      // Close modal on backdrop click
+      document.getElementById("manual-modal").addEventListener("click", (e) => {
+        if (e.target === document.getElementById("manual-modal")) closeManual();
+      });
+
+      document.getElementById("open-manual").addEventListener("click", openManual);
+      /*
+      Handles the submission of the manual entry form by validating input,
+      creating a new submission record, and sending it to the backend via a POST request.
+        */
+      document.getElementById("submit-manual").addEventListener("click", async () => {
+        const name          = document.getElementById("m-name").value.trim();
+        const email         = document.getElementById("m-email").value.trim();
+        const professor     = document.getElementById("m-professor").value;
+        const course        = document.getElementById("m-course").value;
+        const accommodation = document.getElementById("m-accommodation").value;
+        const errEl         = document.getElementById("manual-error");
+
+        // Basic validation
+        if (!name || !professor || !course) {
+          errEl.textContent = "Name, professor, and course are required.";
+          errEl.style.display = "block";
+          return;
+        }
+
+        const [courseCode, courseName] = course.includes(" - ")
+          ? course.split(" - ", 2)
+          : [course, course];
+
+        const newId = "QS-" + String(Math.floor(10000 + Math.random() * 90000));
+        // Create the submission object to send to the backend
+        const submission = {
+          id:           newId,
+          studentName:  name,
+          login_email:  email || null,
+          courseCode:   courseCode.trim(),
+          courseName:   courseName.trim(),
+          examName:     "",
+          facultyName:  professor,
+          notes:        accommodation,
+          status:       "PENDING",
+          room:         null,
+          staffName:    null,
+          checkInTime:  null,
+          checkOutTime: null,
+        };
+
+        // Tries to send the new submission to the backend API
+        try {
+          // POST directly to submissions via a fetch to your scan endpoint
+          // We create the record then immediately scan it to assign a room
+          const res = await fetch("/api/submissions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(submission)
+          });
+
+          if (!res.ok) throw new Error("Failed to create submission");
+
+          closeManual();
+          await refresh();
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.style.display = "block";
+        }
+      });
+    </script>
+    <!-- Inline dashboard script handles manual modal behavior and direct submission creation. -->
+  </body>
+</html>
