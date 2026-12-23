@@ -172,4 +172,4 @@ Useful improvements include support for additional schedule layouts, stronger ha
 
 ## Author
 
-- [@Frank_Howden](https://github.com/Frank_Howden)
+- [@Frank_Howden](https://github.com/HowdenFr)
