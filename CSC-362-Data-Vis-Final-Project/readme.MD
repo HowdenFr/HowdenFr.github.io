@@ -132,4 +132,4 @@ Ideas include modernizing the UI, migrating the visualization to React, and desi
 ## Author
 
 - [@taft_harrell](https://github.com/taft_harrell)
-- [@Frank_Howden](https://github.com/Frank_Howden)
+- [@Frank_Howden](https://github.com/HowdenFr)
