@@ -1,0 +1,70 @@
+<!--
+Generates the QR code page for students after they submit their exam selection.
+Displays the QR code along with submission details and instructions for check-in.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Quiz Center — Your QR Code</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/style_sheets/qr_generate.css">
+</head>
+<body>
+  <!-- QR display page: renders the generated code and submission metadata for student check-in. -->
+  <div class="card">
+    <div class="logo">
+      <div class="logo-mark">QC</div>
+      <span class="logo-text">Davidson Quiz Center</span>
+    </div>
+
+    <!-- Render the QR and submission details when a valid QR payload exists. -->
+    {% if qr %}
+      <h1>Your QR Code</h1>
+      <p class="subtitle">Show this to intake staff when you arrive.</p>
+
+      <div class="qr-wrap">
+        <img src="{{ qr }}" alt="QR code for {{ submission.id }}"/>
+      </div>
+
+      <div class="sub-id">{{ submission.id }}</div>
+
+      <div class="info-table">
+        <div class="info-row">
+          <span class="info-label">Student</span>
+          <span class="info-value">{{ submission.studentName or '—' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Professor</span>
+          <span class="info-value">{{ submission.facultyName }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Course</span>
+          <span class="info-value">{{ submission.courseCode }} — {{ submission.courseName }}</span>
+        </div>
+        {% if submission.notes and submission.notes != 'None' %}
+        <div class="info-row">
+          <span class="info-label">Accommodation</span>
+          <span class="info-value">{{ submission.notes }}</span>
+        </div>
+        {% endif %}
+      </div>
+      <div class="instruction">
+        📋 Present this QR code to the intake staff at the front desk. Once scanned, you'll be assigned a room automatically.
+      </div>
+
+      <!-- Link to the student status/waiting page -->
+      <a href="/status/{{ submission.id }}" class="btn-status">Check My Room Assignment →</a>
+
+    {% else %}
+      <!-- If no QR is available, direct the student back to the selection flow. -->
+      <h1>No QR Yet</h1>
+      <p class="subtitle">Please complete the exam selection form first.</p>
+      <a href="/selection" class="btn-status">← Back to Selection</a>
+    {% endif %}
+  </div>
+  <script src="/static/scripts/qr_generate.js"></script>
+</body>
+</html>
