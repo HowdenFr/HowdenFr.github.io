@@ -36,14 +36,20 @@ The analysis includes total, run, pitch, and plate-appearance scores, as well as
 - Provide a simple browser-based interface for submitting data files and retrieving results.
 
 **Application screen**
+![Baseball Player Analysis app screen](pictures/app.png)
 
 <!-- Insert an image of the app screen here: ![Baseball Player Analysis app screen](images/app-screen.png) -->
-
+**Inspiration**
+![Fordham_Player_Analysis_Excel_output](pictures/fordham_template.png)
 **Final product**
+![Baseball Player Analysis Excel output](pictures/final_product.png)
+
+It should be noted that the color hue for the color are permanently set and were given to the developers as probable if not fabricated numbers. Thus more research is needed to for numbers which represent average, great, bad, etc. for the correct hue to display for each cell in the final product. 
 
 <!-- Insert an image of the final Excel analysis here: ![Baseball Player Analysis Excel output](images/final-product.png) -->
 
 **TruMedia export headers**
+![Required TruMedia export headers](pictures/truMedia.png)
 
 <!-- Insert an image showing the required TruMedia CSV headers here: ![Required TruMedia export headers](images/trumedia-headers.png) -->
 
