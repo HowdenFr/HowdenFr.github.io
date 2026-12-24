@@ -44,7 +44,7 @@ The analysis includes total, run, pitch, and plate-appearance scores, as well as
 **Final product**
 ![Baseball Player Analysis Excel output](pictures/final_product.png)
 
-It should be noted that the color hue for the color are permanently set and were given to the developers as probable if not fabricated numbers. Thus more research is needed to for numbers which represent average, great, bad, etc. for the correct hue to display for each cell in the final product. 
+It should be noted that the color hue for the colors are based off of ranges for each stat. Little research was done by the coaches and the developers on these statistical ranges. Thus more research is needed for the ranges to display the correct hue to for each cell in the final product. 
 
 <!-- Insert an image of the final Excel analysis here: ![Baseball Player Analysis Excel output](images/final-product.png) -->
 
